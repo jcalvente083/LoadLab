@@ -1,0 +1,7 @@
+# Se excluye todo y se deja pasar solo lo necesario: así los datos del club no pueden acabar en la imagen
+*
+!pyproject.toml
+!uv.lock
+!src
+!config
+**/__pycache__

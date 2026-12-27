@@ -1,0 +1,91 @@
+# Correspondencia entre el nombre en Catapult y el alias que se usa en el panel.
+# Jugadores INVENTADOS (datos sintéticos). El de los datos reales va en datos/reales/jugadores.yaml
+jugadores:
+- nombre_catapult: Álvaro Montes
+  alias: Montes
+  dorsal: 1
+  posicion: POR
+- nombre_catapult: Rubén Salas
+  alias: Salas
+  dorsal: 13
+  posicion: POR
+- nombre_catapult: Iván Robles
+  alias: Robles
+  dorsal: 2
+  posicion: LAT
+- nombre_catapult: Marcos Peña
+  alias: Peña
+  dorsal: 3
+  posicion: LAT
+- nombre_catapult: Hugo Carmona
+  alias: Carmona
+  dorsal: 22
+  posicion: LAT
+- nombre_catapult: Sergio Lagos
+  alias: Lagos
+  dorsal: 4
+  posicion: CEN
+- nombre_catapult: Pablo Ferrer
+  alias: Ferrer
+  dorsal: 5
+  posicion: CEN
+- nombre_catapult: Adrián Toledo
+  alias: Toledo
+  dorsal: 15
+  posicion: CEN
+- nombre_catapult: Daniel Rubio
+  alias: Rubio
+  dorsal: 6
+  posicion: MED
+- nombre_catapult: Javier Ortega
+  alias: Ortega
+  dorsal: 8
+  posicion: MED
+- nombre_catapult: Luis Navas
+  alias: Navas
+  dorsal: 10
+  posicion: MED
+- nombre_catapult: Mario Esteban
+  alias: Esteban
+  dorsal: 14
+  posicion: MED
+- nombre_catapult: Óscar Vidal
+  alias: Vidal
+  dorsal: 16
+  posicion: MED
+- nombre_catapult: Samuel Aranda
+  alias: Aranda
+  dorsal: 18
+  posicion: EXT
+- nombre_catapult: Tomás Villar
+  alias: Villar
+  dorsal: 21
+  posicion: EXT
+- nombre_catapult: Diego Barrera
+  alias: Barrera
+  dorsal: 7
+  posicion: EXT
+- nombre_catapult: Raúl Cuevas
+  alias: Cuevas
+  dorsal: 11
+  posicion: EXT
+- nombre_catapult: Carlos Duarte
+  alias: Duarte
+  dorsal: 9
+  posicion: DEL
+- nombre_catapult: Nicolás Pardo
+  alias: Pardo
+  dorsal: 19
+  posicion: DEL
+- nombre_catapult: Andrés Molina
+  alias: Molina
+  dorsal: 17
+  posicion: DEL
+- nombre_catapult: Jorge Lozano
+  alias: Lozano
+  dorsal: 20
+  posicion: MED
+- nombre_catapult: Víctor Ramos
+  alias: Ramos
+  dorsal: 23
+  posicion: CEN

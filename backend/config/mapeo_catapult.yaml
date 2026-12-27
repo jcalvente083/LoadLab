@@ -1,0 +1,188 @@
+# =====================================================================
+# Mapeo del CTR de Catapult (OpenField) al formato interno del panel
+# =====================================================================
+# Ajustado a la exportación real del preparador físico («ctr-report-…csv»):
+#   · Arriba, un bloque de información de la sesión (Date:, Start Time:, Duration:…)
+#   · Después, la tabla: una fila por jugador y periodo, 49 columnas.
+#
+# Si Catapult cambia algo, SOLO hay que tocar este archivo. El código no se toca.
+#
+# Cada métrica interna (la clave de la izquierda) tiene:
+#   origen:         nombre EXACTO de la columna en la tabla del CSV
+#   desde_cabecera: true si el valor está en el bloque de información de arriba
+#                   (entonces 'origen' es la clave de ese bloque, p. ej. "Date:")
+#   obligatoria:    si falta, la importación se detiene
+#   unidad:         en qué viene (se convierte sola a la unidad interna)
+#   agregacion:     cómo se juntan los periodos de una sesión: suma | maximo | primero
+#   descripcion:    qué es, en castellano
+# =====================================================================
+
+formato:
+  separador: auto        # auto | "," | ";" | "\t"
+  decimal: auto          # auto | "." | ","   (auto: ';' → coma decimal; ',' → punto)
+  codificacion: utf-8-sig
+  inicio_tabla: auto     # auto: primera línea con 5 o más columnas | número de línea (0 = primera)
+  formato_fecha: auto    # auto | p. ej. "%d/%m/%Y"
+  dia_primero: true      # 09/12/2026 = 9 de diciembre.
+
+columnas:
+  # --- Identificación -------------------------------------------------
+  jugador:
+    origen: "Player Name"
+    obligatoria: true
+    agregacion: primero
+    descripcion: Nombre del jugador en Catapult. Se traduce a alias con el archivo de jugadores.
+
+  fecha:
+    origen: "Date:"
+    desde_cabecera: true
+    obligatoria: true
+    agregacion: primero
+    descripcion: Día de la sesión (viene en el bloque de información, no en la tabla).
+
+  sesion:
+    origen: "Start Time:"
+    desde_cabecera: true
+    obligatoria: false
+    agregacion: primero
+    descripcion: Hora de inicio. Distingue dos sesiones del mismo día.
+
+  md:
+    origen: "Activity Tags"
+    obligatoria: false
+    agregacion: primero
+    descripcion: Etiqueta de la actividad. El preparador físico pone el día respecto al partido (MD+1, MD-4… MD).
+
+  participacion:
+    origen: "Athlete Participation Tags"
+    obligatoria: false
+    agregacion: primero
+    descripcion: Participación del jugador en la sesión (etiqueta de Catapult). Por confirmar qué valores usa.
+
+  periodo:
+    origen: "Period Name"
+    obligatoria: false
+    agregacion: primero
+    descripcion: Tramo de la sesión (calentamiento, tarea…).
+
+  # --- Volumen ----------------------------------------------------------
+  duracion_min:
+    origen: "Duration"
+    obligatoria: true
+    unidad: auto         # viene como hh:mm:ss
+    agregacion: suma
+    descripcion: Tiempo en minutos.
+
+  distancia_m:
+    origen: "Distance"
+    obligatoria: true
+    unidad: m
+    agregacion: suma
+    descripcion: Distancia total, en metros.
+
+  player_load:
+    origen: "Player Load"
+    obligatoria: false
+    agregacion: suma
+    descripcion: Carga mecánica acumulada (acelerómetro), unidades arbitrarias.
+
+  # --- Intensidad ---------------------------------------------------------
+  hsr_m:
+    origen: "High Speed Distance"
+    obligatoria: false
+    unidad: m
+    agregacion: suma
+    descripcion: Distancia a alta velocidad (HSR). El umbral lo define la cuenta de Catapult. Confirmar con el preparador físico.
+
+  hsr_esfuerzos:
+    origen: "High Speed Efforts"
+    obligatoria: false
+    agregacion: suma
+    descripcion: Número de esfuerzos a alta velocidad.
+
+  hi_m:
+    origen: "HI Distance"
+    obligatoria: false
+    unidad: m
+    agregacion: suma
+    descripcion: Distancia de alta intensidad (otra banda de Catapult; por confirmar el umbral).
+
+  hmld_m:
+    origen: "High Metabolic Load Distance"
+    obligatoria: false
+    unidad: m
+    agregacion: suma
+    descripcion: Distancia con carga metabólica alta (incluye aceleraciones, no solo velocidad).
+
+  sprint_m:
+    origen: "Sprint Distance"
+    obligatoria: false
+    unidad: m
+    agregacion: suma
+    descripcion: Distancia en sprint, en metros.
+
+  sprints:
+    origen: "Sprint Efforts"
+    obligatoria: false
+    agregacion: suma
+    descripcion: Número de esfuerzos en sprint.
+
+  aceleraciones:
+    origen: "Acceleration Efforts"
+    obligatoria: false
+    agregacion: suma
+    descripcion: Número de aceleraciones por encima del umbral de Catapult.
+
+  deceleraciones:
+    origen: "Deceleration Efforts"
+    obligatoria: false
+    agregacion: suma
+    descripcion: Número de deceleraciones por encima del umbral de Catapult.
+
+  impactos:
+    origen: "Impacts"
+    obligatoria: false
+    agregacion: suma
+    descripcion: Impactos registrados por el acelerómetro.
+
+  # --- Picos ------------------------------------------------------------
+  vel_max_kmh:
+    origen: "Max Velocity"
+    obligatoria: false
+    unidad: km/h         # valores tipo 30,12 → km/h (en m/s serían ~8-9)
+    agregacion: maximo
+    descripcion: Velocidad máxima, en km/h.
+
+  vel_max_pct:
+    origen: "Max Vel (% Max)"
+    obligatoria: false
+    agregacion: maximo
+    descripcion: Velocidad máxima como % de la máxima del perfil del jugador.
+
+# Columnas del CTR que NO se usan a propósito:
+#   · "… Per Minute", "Meterage Per Minute", "Work/Rest Ratio": son ratios; se recalculan
+#     a partir de los totales (sumarlas entre periodos daría resultados falsos).
+#   · Frecuencia cardiaca (Max/Avg Heart Rate, HR Bands…): vienen a 0 (no usan pulsómetro).
+#   · Standing/Walking/Jogging/Running Distance, Energy, Max Acceleration/Deceleration:
+#     se pueden añadir aquí si el preparador físico las usa en el transformador.
+
+periodos:
+  # Periodos que NO cuentan para la carga. Comparación sin distinguir mayúsculas.
+  excluir: []
+  # El CTR de Catapult trae, además de los periodos, una fila con el TOTAL de la sesión:
+  # Period Number 0, Period Name "Session" (= suma de los periodos ya recortados).
+  # Usamos solo esa fila; si no, todo se contaría dos veces.
+  # Comprobado con el CTR real del 14/12: Session = suma exacta de los periodos.
+  solo_fila_total: "Session"
+
+tipos_sesion:
+  # De qué columna interna se saca el tipo (aquí, la etiqueta MD de la actividad).
+  desde: md
+  # Para cada tipo: valores exactos y/o patrones (expresiones regulares) que lo identifican.
+  # Se comprueban en este orden. Añadir un tipo nuevo = añadir un bloque. El código no se toca.
+  # (los patrones admiten varias etiquetas juntas, p. ej. "MD+1, Pretemporada")
+  partido:
+    patrones: ['(^|[\s,;])md\s*0?($|[\s,;])', 'partido', 'match']
+  entreno:
+    patrones: ['\bmd\s*[+-]\s*\d+']
+  por_defecto: entreno

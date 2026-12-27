@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Datos reales del club y bases de datos: NUNCA al repositorio
+backend/datos/reales/
+*.sqlite
+
+# Frontend
+frontend/node_modules/
+frontend/dist/

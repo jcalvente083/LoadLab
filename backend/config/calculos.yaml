@@ -1,0 +1,37 @@
+# =====================================================================
+# Cómo se calculan las cargas y el agudo:crónico
+# =====================================================================
+# Objetivo: replicar EXACTAMENTE lo que hace el Excel "transformador".
+# Cuando veas sus fórmulas, ajusta este archivo hasta que los números coincidan.
+
+carga:
+  metrica: player_load     # métrica interna que se usa como carga (player_load, distancia_m, hsr_m…)
+  dias_sin_sesion: cero    # cero: un día sin sesión cuenta como carga 0 | ignorar: no cuenta
+
+agudo_cronico:
+  metodo: media_movil      # media_movil | ewma
+  ventana_aguda: 7         # días
+  ventana_cronica: 28      # días
+  acoplado: true           # true: la ventana crónica incluye la aguda (lo más habitual en Excel)
+  minimo_dias_cronica: 21  # con menos histórico no se calcula (evita alertas falsas al empezar)
+
+zonas:                     # sobre el agudo:crónico
+  bajo: 0.8                # por debajo: carga baja (ámbar)
+  alto: 1.3                # entre bajo y alto: verde
+  muy_alto: 1.5            # entre alto y muy_alto: ámbar; por encima: rojo
+
+alertas:
+  # "Aranda: HSR de los últimos 3 días +119 % respecto a las 4 semanas anteriores"
+  # Se compara con el MISMO punto del microciclo de semanas anteriores
+  # (p. ej. viernes-domingo con viernes-domingo), para que un partido no se compare
+  # con una semana que incluye días de recuperación.
+  pico_respecto_media:
+    metricas: [hsr_m, sprint_m, player_load]
+    ventana_dias: 3        # días que se suman (los últimos N)
+    semanas_comparacion: 4 # cuántas semanas anteriores forman la referencia
+    minimo_semanas: 2      # con menos semanas de histórico no se avisa
+    umbral_pct: 50         # avisa si supera la referencia en este %
+    incremento_minimo:     # y además sube al menos esto en valor absoluto
+      hsr_m: 150           #   (evita avisos por subir de 40 a 90 m de HSR)
+      sprint_m: 50
+      player_load: 40
