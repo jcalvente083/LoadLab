@@ -13,7 +13,7 @@ services:
       - default
       - cloudflared            # para que el túnel llegue por el nombre «loadlab-api»
     environment:
-      PANEL_CORS_ORIGENES: "https://load-lab-six.vercel.app"
+      PANEL_CORS_ORIGENES: "https://load-lab-demo.vercel.app"
 volumes:
   loadlab-datos:
     external: true             # el volumen que ya existe: no se pierde nada

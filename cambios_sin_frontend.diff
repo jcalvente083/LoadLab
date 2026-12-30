@@ -1,0 +1,88 @@
+diff --git a/backend/src/panel/api.py b/backend/src/panel/api.py
+index 4f3da2e..96f1d08 100644
+--- a/backend/src/panel/api.py
++++ b/backend/src/panel/api.py
+@@ -24,6 +24,7 @@ from typing import Annotated, Literal
+ 
+ import pandas as pd
+ from fastapi import Depends, FastAPI, HTTPException, Query, Response, UploadFile
++from fastapi.middleware.cors import CORSMiddleware
+ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+ from sqlalchemy import delete, func, select
+ from sqlalchemy.orm import Session
+@@ -39,6 +40,19 @@ motor = crear_motor(URL_BD)
+ logger = logging.getLogger(__name__)
+ 
+ app = FastAPI(title="LoadLab")
++# CORS: qué webs pueden llamar a la API desde el navegador.
++# En producción, la dirección del frontend (p. ej. el de Vercel), separadas por comas si son varias.
++ORIGENES_PERMITIDOS = [
++    origen.strip()
++    for origen in os.environ.get("PANEL_CORS_ORIGENES", "http://localhost:5173").split(",")
++    if origen.strip()
++]
++app.add_middleware(
++    CORSMiddleware,
++    allow_origins=ORIGENES_PERMITIDOS,
++    allow_methods=["GET", "POST", "PUT", "DELETE"],
++    allow_headers=["Content-Type"],
++)
+ config_calculos = cargar_config()  # config/calculos.yaml
+ 
+ 
+diff --git a/backend/tests/test_api.py b/backend/tests/test_api.py
+index a8dd714..c2aaacd 100644
+--- a/backend/tests/test_api.py
++++ b/backend/tests/test_api.py
+@@ -97,4 +97,19 @@ def test_listar_sesiones_de_la_mas_reciente_a_la_mas_antigua(cliente):
+     primera = sesiones[0]
+     assert set(primera) == {"id", "fecha", "hora", "md", "tipo", "jugadores"}
+     assert (primera["hora"], primera["md"], primera["tipo"], primera["jugadores"]) == ("08:35", "MD+1", "entreno", 2)
+-    assert (sesiones[1]["md"], sesiones[1]["tipo"], sesiones[1]["jugadores"]) == ("MD", "partido", 1)
+\ No newline at end of file
++    assert (sesiones[1]["md"], sesiones[1]["tipo"], sesiones[1]["jugadores"]) == ("MD", "partido", 1)
++
++def test_cors_permite_el_frontend_de_desarrollo(cliente):
++    r = cliente.options(
++        "/hoy",
++        headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "GET"},
++    )
++    assert r.headers["access-control-allow-origin"] == "http://localhost:5173"
++
++
++def test_cors_no_permite_otras_webs(cliente):
++    r = cliente.options(
++        "/hoy",
++        headers={"Origin": "https://web-cualquiera.com", "Access-Control-Request-Method": "GET"},
++    )
++    assert "access-control-allow-origin" not in r.headers
+diff --git a/docker-compose.yml b/docker-compose.yml
+new file mode 100644
+index 0000000..7ab889d
+--- /dev/null
++++ b/docker-compose.yml
+@@ -0,0 +1,24 @@
++# LoadLab en la Raspberry. Arrancar o actualizar:  docker compose up -d --build
++services:
++  api:
++    build: ./backend
++    image: loadlab-api
++    container_name: loadlab-api
++    restart: unless-stopped
++    ports:
++      - "8020:8000"            # sin 127.0.0.1: accesible desde la red local y Tailscale
++    volumes:
++      - loadlab-datos:/datos   # la base de datos (la misma que ya tienes)
++    networks:
++      - default
++      - cloudflared            # para que el túnel llegue por el nombre «loadlab-api»
++    environment:
++      PANEL_CORS_ORIGENES: "https://load-lab-six.vercel.app"
++volumes:
++  loadlab-datos:
++    external: true             # el volumen que ya existe: no se pierde nada
++
++networks:
++  cloudflared:
++    name: cloudflared_default
++    external: true
