@@ -26,12 +26,43 @@ export function fechaLarga(iso) {
   });
 }
 
+// Nombre y estilos de cada zona del semáforo
 export const ZONAS = {
-  rojo: { nombre: "Rojo", color: "var(--rojo)" },
-  ambar: { nombre: "Ámbar", color: "var(--ambar)" },
-  verde: { nombre: "Verde", color: "var(--verde)" },
-  sin_datos: { nombre: "Sin datos", color: "var(--gris)" },
+  rojo: {
+    nombre: "Rojo",
+    color: "#f87171",
+    texto: "text-red-400",
+    fondo: "bg-red-500/10",
+    anillo: "ring-red-500/30",
+    barra: "bg-red-400",
+  },
+  ambar: {
+    nombre: "Ámbar",
+    color: "#fbbf24",
+    texto: "text-amber-400",
+    fondo: "bg-amber-500/10",
+    anillo: "ring-amber-500/30",
+    barra: "bg-amber-400",
+  },
+  verde: {
+    nombre: "Verde",
+    color: "#34d399",
+    texto: "text-emerald-400",
+    fondo: "bg-emerald-500/10",
+    anillo: "ring-emerald-500/30",
+    barra: "bg-emerald-400",
+  },
+  sin_datos: {
+    nombre: "Sin datos",
+    color: "#a1a1aa",
+    texto: "text-zinc-400",
+    fondo: "bg-zinc-500/10",
+    anillo: "ring-zinc-500/30",
+    barra: "bg-zinc-400",
+  },
 };
+
+export const zonaDe = (zona) => ZONAS[zona] ?? ZONAS.sin_datos;
 
 // Mismos umbrales que config/calculos.yaml (zonas). Si se cambian allí, cambiarlos aquí.
 // (Más adelante, la API podría devolverlos para no tenerlos en dos sitios.)

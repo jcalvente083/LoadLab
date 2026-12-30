@@ -34,7 +34,7 @@ test("enseña todos los avisos de cada archivo", () => {
   const html = pintar([
     { archivo: "a.csv", ok: true, importacion: importacion(["Falta Player Load", "3 valores vacíos"]) },
   ]);
-  assert.match(html, /Falta Player Load/);
+  assert.match(html, /Aviso: Falta Player Load/);
   assert.match(html, /3 valores vacíos/);
 });
 
@@ -43,6 +43,6 @@ test("sin avisos no enseña ninguno, y un archivo con error enseña su error", (
     { archivo: "a.csv", ok: true, importacion: importacion([]) },
     { archivo: "b.csv", ok: false, error: "Mal formado\ndetalle", importacion: null },
   ]);
-  assert.doesNotMatch(html, /texto-aviso/);
+  assert.doesNotMatch(html, /Aviso:/);
   assert.match(html, /Mal formado/);
 });

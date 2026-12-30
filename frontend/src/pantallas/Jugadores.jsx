@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { cambiarJugador, obtenerJugadores } from "../api.js";
 import { Cargando, Error, Vacio } from "../componentes/Estado.jsx";
+import { BOTON, Cabecera, CAMPO, TarjetaTabla, Td, Th, Titulo } from "../componentes/ui.jsx";
 import { POSICIONES } from "../formato.js";
 
 function FilaJugador({ jugador, alGuardar }) {
@@ -35,39 +36,54 @@ function FilaJugador({ jugador, alGuardar }) {
     setBorrador({ ...borrador, [campo]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
 
   return (
-    <tr className={jugador.activo ? "" : "inactivo"}>
-      <td>
-        <input className="campo" value={borrador.alias} onChange={poner("alias")} />
-      </td>
-      <td className="oculto-movil">{jugador.nombre_catapult}</td>
-      <td>
-        <input className="campo campo-corto" type="number" min="1" max="99" value={borrador.dorsal ?? ""} onChange={poner("dorsal")} />
-      </td>
-      <td>
-        <select className="campo" value={borrador.posicion ?? ""} onChange={poner("posicion")}>
+    <tr className={`transition-colors hover:bg-zinc-800/40 ${jugador.activo ? "" : "opacity-50"}`}>
+      <Td>
+        <input className={`${CAMPO} w-full min-w-24`} aria-label="Alias" value={borrador.alias} onChange={poner("alias")} />
+      </Td>
+      <Td className="hidden text-zinc-400 sm:table-cell">{jugador.nombre_catapult}</Td>
+      <Td>
+        <input
+          className={`${CAMPO} w-20`}
+          aria-label="Dorsal"
+          type="number"
+          min="1"
+          max="99"
+          value={borrador.dorsal ?? ""}
+          onChange={poner("dorsal")}
+        />
+      </Td>
+      <Td>
+        <select
+          className={`${CAMPO} w-24`}
+          aria-label="Posición"
+          value={borrador.posicion ?? ""}
+          onChange={poner("posicion")}
+        >
           {POSICIONES.map((p) => (
             <option key={p} value={p}>
               {p || "—"}
             </option>
           ))}
         </select>
-      </td>
-      <td>
-        <label className="interruptor">
-          <input type="checkbox" checked={borrador.activo} onChange={poner("activo")} />
+      </Td>
+      <Td>
+        <label className="inline-flex cursor-pointer items-center gap-2 text-zinc-300">
+          <input type="checkbox" className="accent-emerald-400" checked={borrador.activo} onChange={poner("activo")} />
           {borrador.activo ? "Sí" : "No"}
         </label>
-      </td>
-      <td className="derecha">
+      </Td>
+      <Td derecha className="min-w-28">
         {cambiado ? (
-          <button className="boton boton-pequeno" onClick={guardar} disabled={estado === "guardando"}>
+          <button className={`${BOTON} !px-3 !py-1.5 !text-xs`} onClick={guardar} disabled={estado === "guardando"}>
             {estado === "guardando" ? "…" : "Guardar"}
           </button>
         ) : estado === "guardado" ? (
-          <span className="texto-ok">Guardado</span>
+          <span className="text-xs text-emerald-400">Guardado</span>
         ) : null}
-        {estado && !["guardando", "guardado"].includes(estado) && <small className="texto-error">{estado}</small>}
-      </td>
+        {estado && !["guardando", "guardado"].includes(estado) && (
+          <p className="mt-1 text-xs text-red-300">{estado}</p>
+        )}
+      </Td>
     </tr>
   );
 }
@@ -94,34 +110,25 @@ export default function Jugadores() {
     setJugadores((lista) => lista.map((j) => (j.id === actualizado.id ? actualizado : j)));
 
   return (
-    <section>
-      <div className="titulo">
-        <div>
-          <h1>Jugadores</h1>
-          <p className="subtitulo">
-            El alias es el nombre que sale en todo el panel. Los jugadores dados de baja no aparecen en el semáforo.
-          </p>
-        </div>
-      </div>
-      <div className="panel">
-        <table className="tabla">
-          <thead>
-            <tr>
-              <th>Alias</th>
-              <th className="oculto-movil">Nombre en Catapult</th>
-              <th>Dorsal</th>
-              <th>Posición</th>
-              <th>Activo</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {jugadores.map((j) => (
-              <FilaJugador key={j.id} jugador={j} alGuardar={reemplazar} />
-            ))}
-          </tbody>
-        </table>
-      </div>
+    <section className="space-y-6">
+      <Titulo subtitulo="El alias es el nombre que sale en todo el panel. Los jugadores dados de baja no aparecen en el semáforo.">
+        Jugadores
+      </Titulo>
+      <TarjetaTabla>
+        <Cabecera>
+          <Th>Alias</Th>
+          <Th className="hidden sm:table-cell">Nombre en Catapult</Th>
+          <Th>Dorsal</Th>
+          <Th>Posición</Th>
+          <Th>Activo</Th>
+          <Th />
+        </Cabecera>
+        <tbody className="divide-y divide-zinc-800/70">
+          {jugadores.map((j) => (
+            <FilaJugador key={j.id} jugador={j} alGuardar={reemplazar} />
+          ))}
+        </tbody>
+      </TarjetaTabla>
     </section>
   );
 }

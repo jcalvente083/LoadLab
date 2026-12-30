@@ -1,7 +1,10 @@
 import { useRef, useState } from "react";
+import { FileUp, Loader2 } from "lucide-react";
 
 import { importarVarios } from "../api.js";
+import { CajaError } from "../componentes/Estado.jsx";
 import ResultadoImportacion from "../componentes/ResultadoImportacion.jsx";
+import { BOTON, BOTON_SECUNDARIO, Tarjeta, Titulo } from "../componentes/ui.jsx";
 
 export default function Importar() {
   const [archivos, setArchivos] = useState([]);
@@ -35,67 +38,70 @@ export default function Importar() {
   }
 
   return (
-    <section>
-      <div className="titulo">
-        <div>
-          <h1>Importar sesiones</h1>
-          <p className="subtitulo">Los CTR que se descargan de Catapult OpenField, uno o muchos a la vez.</p>
-        </div>
-      </div>
+    <section className="space-y-6">
+      <Titulo subtitulo="Los CTR que se descargan de Catapult OpenField, uno o muchos a la vez.">Importar sesiones</Titulo>
 
-      <div
-        className={`zona-arrastre ${arrastrando ? "arrastrando" : ""}`}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setArrastrando(true);
-        }}
-        onDragLeave={() => setArrastrando(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setArrastrando(false);
-          anadir(e.dataTransfer.files);
-        }}
-        onClick={() => selector.current.click()}
-      >
-        <strong>Arrastra aquí los CSV</strong>
-        <span>o haz clic para elegirlos</span>
-        <input
-          ref={selector}
-          type="file"
-          accept=".csv"
-          multiple
-          hidden
-          onChange={(e) => {
-            anadir(e.target.files);
-            e.target.value = "";
+      <Tarjeta>
+        <div
+          className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-8 text-center transition-colors ${
+            arrastrando ? "border-emerald-400 bg-emerald-500/5" : "border-zinc-700 hover:border-zinc-500"
+          }`}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setArrastrando(true);
           }}
-        />
-      </div>
+          onDragLeave={() => setArrastrando(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setArrastrando(false);
+            anadir(e.dataTransfer.files);
+          }}
+          onClick={() => selector.current.click()}
+        >
+          <FileUp className="h-5 w-5 text-zinc-400" />
+          <span className="text-sm text-zinc-300">Arrastra aquí los CSV</span>
+          <span className="text-xs text-zinc-500">o haz clic para elegirlos</span>
+          <input
+            ref={selector}
+            type="file"
+            accept=".csv"
+            multiple
+            hidden
+            onChange={(e) => {
+              anadir(e.target.files);
+              e.target.value = "";
+            }}
+          />
+        </div>
+      </Tarjeta>
 
       {archivos.length > 0 && (
-        <div className="panel">
-          <div className="titulo-panel">
-            <h2>{archivos.length === 1 ? "1 archivo" : `${archivos.length} archivos`} preparados</h2>
-            <div className="acciones">
-              <button className="boton boton-secundario" onClick={() => setArchivos([])} disabled={enviando}>
+        <Tarjeta
+          titulo={archivos.length === 1 ? "1 archivo preparado" : `${archivos.length} archivos preparados`}
+          accion={
+            <div className="flex gap-2">
+              <button className={BOTON_SECUNDARIO} onClick={() => setArchivos([])} disabled={enviando}>
                 Quitar todos
               </button>
-              <button className="boton" onClick={importar} disabled={enviando}>
+              <button className={BOTON} onClick={importar} disabled={enviando}>
+                {enviando && <Loader2 className="h-4 w-4 animate-spin" />}
                 {enviando ? "Importando…" : "Importar"}
               </button>
             </div>
-          </div>
-          <ul className="lista-archivos">
+          }
+        >
+          <ul className="max-h-80 divide-y divide-zinc-800/70 overflow-y-auto text-sm text-zinc-200">
             {archivos.map((a) => (
-              <li key={a.name}>
-                {a.name} <small>{(a.size / 1024).toFixed(1).replace(".", ",")} KB</small>
+              <li key={a.name} className="py-2">
+                {a.name}{" "}
+                <span className="text-xs text-zinc-500">{(a.size / 1024).toFixed(1).replace(".", ",")} KB</span>
               </li>
             ))}
           </ul>
-        </div>
+        </Tarjeta>
       )}
 
-      {error && <div className="estado estado-error">{error}</div>}
+      {error && <CajaError>{error}</CajaError>}
 
       {resultado && <ResultadoImportacion resultado={resultado} />}
     </section>

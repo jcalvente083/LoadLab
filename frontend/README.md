@@ -1,6 +1,6 @@
 # Frontend del panel
 
-React + Vite, con el mismo estilo oscuro que AcuteLab. Habla con la API de FastAPI.
+React + Vite + Tailwind, con el mismo estilo oscuro que AcuteLab. Habla con la API de FastAPI.
 
 ## Arrancar en local
 
@@ -40,8 +40,8 @@ src/
   api.js              todas las llamadas a la API
   cargar.js           carga de datos cancelable para las pantallas
   formato.js          números y fechas en español, zonas y umbrales
-  estilos.css         el tema
-  componentes/        Zona, Alertas, Estado (cargando/error/vacío), GraficaEvolucion (recharts)
+  estilos.css         el tema (las clases de Tailwind van en cada componente)
+  componentes/        Zona, Alertas, Estado (cargando/error/vacío), GraficaEvolucion (recharts), ui (tarjetas, tablas, botones)
   pantallas/          Hoy, Jugador, Importar, Sesiones, Jugadores
 ```
 

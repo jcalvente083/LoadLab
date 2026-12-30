@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { Trash2 } from "lucide-react";
 
 import { borrarSesion, obtenerSesiones } from "../api.js";
-import { Cargando, Error, Vacio } from "../componentes/Estado.jsx";
+import { CajaError, Cargando, Error, Vacio } from "../componentes/Estado.jsx";
+import { BOTON_SECUNDARIO, Cabecera, TarjetaTabla, Td, Th, Titulo } from "../componentes/ui.jsx";
 import { fechaCorta, fechaLarga } from "../formato.js";
 
 export default function Sesiones() {
@@ -42,50 +44,46 @@ export default function Sesiones() {
   }
 
   return (
-    <section>
-      <div className="titulo">
-        <div>
-          <h1>Sesiones</h1>
-          <p className="subtitulo">{sesiones.length} sesiones importadas, de la más reciente a la más antigua.</p>
-        </div>
-      </div>
-      {errorBorrar && <div className="estado estado-error">No se ha podido borrar: {errorBorrar}</div>}
-      <div className="panel">
-        <table className="tabla">
-          <thead>
-            <tr>
-              <th>Día</th>
-              <th>Hora</th>
-              <th>MD</th>
-              <th>Tipo</th>
-              <th className="derecha">Jugadores</th>
-              <th />
+    <section className="space-y-6">
+      <Titulo subtitulo={`${sesiones.length} sesiones importadas, de la más reciente a la más antigua.`}>Sesiones</Titulo>
+      {errorBorrar && <CajaError>No se ha podido borrar: {errorBorrar}</CajaError>}
+      <TarjetaTabla>
+        <Cabecera>
+          <Th>Día</Th>
+          <Th>Hora</Th>
+          <Th>MD</Th>
+          <Th>Tipo</Th>
+          <Th derecha>Jugadores</Th>
+          <Th />
+        </Cabecera>
+        <tbody className="divide-y divide-zinc-800/70">
+          {sesiones.map((s) => (
+            <tr key={s.id} className="transition-colors hover:bg-zinc-800/40">
+              <Td className="font-medium text-zinc-100">{fechaCorta(s.fecha)}</Td>
+              <Td className="tabular-nums text-zinc-400">{s.hora}</Td>
+              <Td className="text-zinc-400">{s.md ?? "—"}</Td>
+              <Td>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${
+                    s.tipo === "partido"
+                      ? "bg-blue-500/10 text-blue-400 ring-blue-500/30"
+                      : "bg-zinc-500/10 text-zinc-400 ring-zinc-500/30"
+                  }`}
+                >
+                  {s.tipo}
+                </span>
+              </Td>
+              <Td derecha>{s.jugadores}</Td>
+              <Td derecha>
+                <button className={BOTON_SECUNDARIO} onClick={() => borrar(s)} disabled={borrando !== null}>
+                  <Trash2 className="h-3.5 w-3.5" />
+                  {borrando === s.id ? "…" : "Borrar"}
+                </button>
+              </Td>
             </tr>
-          </thead>
-          <tbody>
-            {sesiones.map((s) => (
-              <tr key={s.id}>
-                <td>{fechaCorta(s.fecha)}</td>
-                <td>{s.hora}</td>
-                <td>{s.md ?? "—"}</td>
-                <td>
-                  <span className={`insignia insignia-${s.tipo}`}>{s.tipo}</span>
-                </td>
-                <td className="derecha">{s.jugadores}</td>
-                <td className="derecha">
-                  <button
-                    className="boton boton-secundario boton-pequeno"
-                    onClick={() => borrar(s)}
-                    disabled={borrando !== null}
-                  >
-                    {borrando === s.id ? "…" : "Borrar"}
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </TarjetaTabla>
     </section>
   );
 }
