@@ -24,6 +24,7 @@ from typing import Annotated, Literal
 
 import pandas as pd
 from fastapi import Depends, FastAPI, HTTPException, Query, Response, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
@@ -39,6 +40,19 @@ motor = crear_motor(URL_BD)
 logger = logging.getLogger(__name__)
 
 app = FastAPI(title="LoadLab")
+# CORS: qué webs pueden llamar a la API desde el navegador.
+# En producción, la dirección del frontend (p. ej. el de Vercel), separadas por comas si son varias.
+ORIGENES_PERMITIDOS = [
+    origen.strip()
+    for origen in os.environ.get("PANEL_CORS_ORIGENES", "http://localhost:5173").split(",")
+    if origen.strip()
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=ORIGENES_PERMITIDOS,
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["Content-Type"],
+)
 config_calculos = cargar_config()  # config/calculos.yaml
 
 

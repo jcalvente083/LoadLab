@@ -98,3 +98,18 @@ def test_listar_sesiones_de_la_mas_reciente_a_la_mas_antigua(cliente):
     assert set(primera) == {"id", "fecha", "hora", "md", "tipo", "jugadores"}
     assert (primera["hora"], primera["md"], primera["tipo"], primera["jugadores"]) == ("08:35", "MD+1", "entreno", 2)
     assert (sesiones[1]["md"], sesiones[1]["tipo"], sesiones[1]["jugadores"]) == ("MD", "partido", 1)
+
+def test_cors_permite_el_frontend_de_desarrollo(cliente):
+    r = cliente.options(
+        "/hoy",
+        headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "GET"},
+    )
+    assert r.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_cors_no_permite_otras_webs(cliente):
+    r = cliente.options(
+        "/hoy",
+        headers={"Origin": "https://web-cualquiera.com", "Access-Control-Request-Method": "GET"},
+    )
+    assert "access-control-allow-origin" not in r.headers
